@@ -160,6 +160,26 @@
             background: linear-gradient(135deg, rgba(147, 51, 234, 0.8), rgba(126, 34, 206, 0.8));
         }
         
+        .edit-btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .edit-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .edit-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+        
         .control-panel {
             background: rgba(17, 24, 39, 0.9);
             border: 1px solid rgba(59, 130, 246, 0.3);
@@ -179,7 +199,7 @@
             padding: 1px 2px;
             border-bottom: 1px solid rgba(59, 130, 246, 0.1);
             display: grid;
-            grid-template-columns: 35px 60px 45px 35px;
+            grid-template-columns: 35px 60px 45px 35px 20px;
             gap: 1px;
             align-items: center;
             font-size: 9px;
@@ -700,8 +720,8 @@
                     </div>
                 `;
             } else {
-                recordsContainer.innerHTML = records.slice(0, 20).map(record => `
-                    <div class="record-row text-gray-300">
+                recordsContainer.innerHTML = records.slice(0, 20).map((record, index) => `
+                    <div class="record-row text-gray-300 cursor-pointer hover:bg-blue-600/20 transition-colors duration-200 rounded" onclick="editRecord(${index})" title="Clique para editar">
                         <div class="text-white font-bold">${record.room}</div>
                         <div class="text-xs ${record.status === 'Reservado' ? 'text-red-400' : record.status === 'Não reservado' ? 'text-green-400' : 'text-gray-400'}">
                             ${record.status}
@@ -710,6 +730,7 @@
                             ${record.cleaning}
                         </div>
                         <div class="text-white text-xs">${record.people}</div>
+                        <div class="text-xs text-gray-400 opacity-0 hover:opacity-100 transition-opacity">✏️</div>
                     </div>
                 `).join('');
             }
@@ -989,10 +1010,208 @@
             }
         });
 
+        // Função para editar registro
+        function editRecord(index) {
+            const record = records[index];
+            if (!record) return;
+            
+            // Criar modal de edição
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-gray-900 border border-blue-500 rounded-xl p-6 max-w-md w-full mx-4">
+                    <h3 class="text-white text-lg font-bold mb-4 text-center font-['Orbitron']">EDITAR QUARTO ${record.room}</h3>
+                    
+                    <!-- Status de Reserva -->
+                    <div class="mb-4">
+                        <h4 class="text-blue-300 text-sm font-semibold mb-2">RESERVADO?</h4>
+                        <div class="flex gap-2">
+                            <button class="edit-btn status-reserved flex-1 ${record.status === 'Reservado' ? 'active' : ''}" data-edit-status="Reservado">
+                                SIM
+                            </button>
+                            <button class="edit-btn status-available flex-1 ${record.status === 'Não reservado' ? 'active' : ''}" data-edit-status="Não reservado">
+                                NÃO
+                            </button>
+                            <button class="edit-btn people-btn flex-1 ${record.status === 'Não informado' ? 'active' : ''}" data-edit-status="Não informado">
+                                N/A
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Status de Limpeza -->
+                    <div class="mb-4">
+                        <h4 class="text-blue-300 text-sm font-semibold mb-2">ESTÁ LIMPO?</h4>
+                        <div class="flex gap-2">
+                            <button class="edit-btn cleaning-clean flex-1 ${record.cleaning === 'Limpo' ? 'active' : ''}" data-edit-cleaning="Limpo">
+                                SIM
+                            </button>
+                            <button class="edit-btn cleaning-dirty flex-1 ${record.cleaning === 'Sujo' ? 'active' : ''}" data-edit-cleaning="Sujo">
+                                NÃO
+                            </button>
+                            <button class="edit-btn people-btn flex-1 ${record.cleaning === 'Não informado' ? 'active' : ''}" data-edit-cleaning="Não informado">
+                                N/A
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Número de Pessoas -->
+                    <div class="mb-6">
+                        <h4 class="text-blue-300 text-sm font-semibold mb-2">PESSOAS</h4>
+                        <div class="grid grid-cols-5 gap-1 mb-1">
+                            <button class="edit-btn people-btn ${record.people === '0' ? 'active' : ''}" data-edit-people="0">0</button>
+                            <button class="edit-btn people-btn ${record.people === '1' ? 'active' : ''}" data-edit-people="1">1</button>
+                            <button class="edit-btn people-btn ${record.people === '2' ? 'active' : ''}" data-edit-people="2">2</button>
+                            <button class="edit-btn people-btn ${record.people === '3' ? 'active' : ''}" data-edit-people="3">3</button>
+                            <button class="edit-btn people-btn ${record.people === '4' ? 'active' : ''}" data-edit-people="4">4</button>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1">
+                            <button class="edit-btn people-btn ${record.people === '5' ? 'active' : ''}" data-edit-people="5">5</button>
+                            <button class="edit-btn people-btn ${record.people === '6' ? 'active' : ''}" data-edit-people="6">6</button>
+                            <button class="edit-btn people-btn ${record.people === '7' ? 'active' : ''}" data-edit-people="7">7</button>
+                            <button class="edit-btn people-btn ${record.people === '8' ? 'active' : ''}" data-edit-people="8">8</button>
+                            <button class="edit-btn people-btn ${record.people === 'Não informado' ? 'active' : ''}" data-edit-people="Não informado">N/A</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Botões de Ação -->
+                    <div class="flex gap-2">
+                        <button id="saveEditBtn" class="flex-1 bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 font-['Orbitron']">
+                            ✓ SALVAR
+                        </button>
+                        <button id="deleteRecordBtn" class="bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 font-['Orbitron']">
+                            🗑️
+                        </button>
+                        <button id="cancelEditBtn" class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 font-['Orbitron']">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Variáveis para armazenar as seleções
+            let editStatus = record.status;
+            let editCleaning = record.cleaning;
+            let editPeople = record.people;
+            
+            // Event listeners para os botões de edição
+            modal.querySelectorAll('[data-edit-status]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    modal.querySelectorAll('[data-edit-status]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    editStatus = this.dataset.editStatus;
+                });
+            });
+            
+            modal.querySelectorAll('[data-edit-cleaning]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    modal.querySelectorAll('[data-edit-cleaning]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    editCleaning = this.dataset.editCleaning;
+                });
+            });
+            
+            modal.querySelectorAll('[data-edit-people]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    modal.querySelectorAll('[data-edit-people]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    editPeople = this.dataset.editPeople;
+                });
+            });
+            
+            // Salvar alterações
+            modal.querySelector('#saveEditBtn').addEventListener('click', function() {
+                records[index] = {
+                    ...record,
+                    status: editStatus,
+                    cleaning: editCleaning,
+                    people: editPeople
+                };
+                
+                updateRecordsDisplay();
+                updateStatistics();
+                modal.remove();
+                
+                // Mostrar mensagem de sucesso
+                showEditSuccessMessage(record.room);
+            });
+            
+            // Excluir registro
+            modal.querySelector('#deleteRecordBtn').addEventListener('click', function() {
+                // Confirmação inline
+                const confirmBtn = modal.querySelector('#deleteRecordBtn');
+                if (confirmBtn.textContent === '🗑️') {
+                    confirmBtn.textContent = 'CONFIRMAR?';
+                    confirmBtn.className = 'bg-red-700 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 font-["Orbitron"] animate-pulse';
+                    
+                    setTimeout(() => {
+                        if (confirmBtn.textContent === 'CONFIRMAR?') {
+                            confirmBtn.textContent = '🗑️';
+                            confirmBtn.className = 'bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 font-["Orbitron"]';
+                        }
+                    }, 3000);
+                } else {
+                    // Remover o registro
+                    const roomNumber = records[index].room;
+                    records.splice(index, 1);
+                    
+                    // Restaurar o quarto na grade (fazê-lo aparecer novamente)
+                    const roomBox = document.querySelector(`[data-room="${roomNumber}"]`);
+                    if (roomBox) {
+                        roomBox.classList.remove('registered');
+                    }
+                    
+                    updateRecordsDisplay();
+                    updateStatistics();
+                    modal.remove();
+                    
+                    // Mostrar mensagem de exclusão
+                    showDeleteSuccessMessage(roomNumber);
+                }
+            });
+            
+            // Cancelar edição
+            modal.querySelector('#cancelEditBtn').addEventListener('click', function() {
+                modal.remove();
+            });
+            
+            // Fechar modal clicando fora
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+        
+        // Mostrar mensagem de sucesso da edição
+        function showEditSuccessMessage(room) {
+            const message = document.createElement('div');
+            message.className = 'fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg z-50 font-semibold';
+            message.textContent = `✏️ Quarto ${room} atualizado!`;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 2000);
+        }
+        
+        // Mostrar mensagem de sucesso da exclusão
+        function showDeleteSuccessMessage(room) {
+            const message = document.createElement('div');
+            message.className = 'fixed top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-lg shadow-lg z-50 font-semibold';
+            message.textContent = `🗑️ Quarto ${room} removido!`;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 2000);
+        }
+
         // Inicializar
         updateRecordsDisplay();
         updateStatistics();
         loadSettings(); // Carregar configurações salvas ao iniciar
     </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f7091c626f7263',t:'MTc2MDYxMjI0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f70f01c7fb7263',t:'MTc2MDYxMjQ5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
